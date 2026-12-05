@@ -3,7 +3,7 @@ namespace Quizmam.Api.Domain;
 public sealed class User
 {
     public Guid Id { get; set; } = Guid.NewGuid();
-    public required string Name { get; set; }
+    public string Name { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public ICollection<Collection> Collections { get; set; } = new List<Collection>();
     public ICollection<TestSession> TestSessions { get; set; } = new List<TestSession>();
@@ -13,7 +13,7 @@ public sealed class User
 public sealed class Language
 {
     public Guid Id { get; set; } = Guid.NewGuid();
-    public required string Name { get; set; }
+    public string Name { get; set; }
     public ICollection<Collection> SourceCollections { get; set; } = new List<Collection>();
     public ICollection<Collection> TargetCollections { get; set; } = new List<Collection>();
 }
@@ -21,7 +21,7 @@ public sealed class Language
 public sealed class Collection
 {
     public Guid Id { get; set; } = Guid.NewGuid();
-    public required string Name { get; set; }
+    public string Name { get; set; }
     public Guid OwnerId { get; set; }
     public Guid SourceLanguageId { get; set; }
     public Guid TargetLanguageId { get; set; }
@@ -38,8 +38,8 @@ public sealed class WordPair
 {
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid CollectionId { get; set; }
-    public required string SourceText { get; set; }
-    public required string TargetText { get; set; }
+    public string SourceText { get; set; }
+    public string TargetText { get; set; }
     public int SortOrder { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public Collection Collection { get; set; } = null!;
@@ -69,10 +69,10 @@ public sealed class TestAnswer
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid SessionId { get; set; }
     public Guid WordPairId { get; set; }
-    public required string PromptDirection { get; set; }
-    public required string ExpectedText { get; set; }
-    public required string EnteredText { get; set; }
-    public required string Outcome { get; set; }
+    public string PromptDirection { get; set; }
+    public string ExpectedText { get; set; }
+    public string EnteredText { get; set; }
+    public string Outcome { get; set; }
     public TestSession Session { get; set; } = null!;
     public WordPair WordPair { get; set; } = null!;
 }

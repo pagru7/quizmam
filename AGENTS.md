@@ -13,7 +13,6 @@ Quizmam is a local-network vocabulary learning web app built with **ASP.NET Core
   - `Common/` — Shared helpers (`AnswerEvaluationService`, `CurrentUserCookie`, `ProblematicWordScore`).
   - `Features/` — Vertical-slice FastEndpoints grouped by area (`Users`, `Languages`, `Collections`, `Learning`).
   - `wwwroot/` — **Active frontend** served directly by ASP.NET Core (`index.html`, `app.js`, `styles.css`, UMD helper scripts, and offline vendored Bootstrap 5 / Bootstrap Icons / jQuery in `wwwroot/vendor/`).
-  - `ClientApp/` — **Legacy React + Vite + MUI frontend (unused)**. Not built by `Dockerfile` or `Quizmam.Api.csproj`. Do not edit unless explicitly asked.
 - `tests/Quizmam.Api.Tests/` — xUnit backend unit tests (.NET 10).
 - `tests/*.test.cjs` — Node.js unit tests for pure frontend helper modules in `wwwroot/`.
 - `docs/superpowers/specs/` & `docs/superpowers/plans/` — Feature design specs and implementation plans.
@@ -77,11 +76,8 @@ docker compose up --build -d
   - `cards` — Flashcard review; click or press `Space` to flip (speaks revealed translation via Web Speech API), press `Enter` for next card.
   - `test` — All pairs in one form, graded and saved via `POST /api/tests/submit`.
 - **Speech Synthesis (TTS)**: Uses `window.speechSynthesis`; selected voice persists in `localStorage` (`quizmam:selected-voice`), defaulting to `pl-PL` / `en-US` based on language name.
-- **Testable Helper Pattern**: Extract pure UI logic into UMD-wrapped modules in `wwwroot/` (see `card-flip.js`, `wizard-pairs.js`, `manual-practice-display.js`) that export to `module.exports` in Node and attach to `globalThis` in the browser. Load them via `<script>` tags in `index.html` before `app.js`, and cover them with `node:test` suites in `tests/<name>.test.cjs`.
+- **Testable Helper Pattern**: Extract pure UI logic into UMD-wrapped modules in `wwwroot/` (see `card-flip.js`, `wizard-pairs.js`, `manual-practice-display.js`, `async-busy.js`) that export to `module.exports` in Node and attach to `globalThis` in the browser. Load them via `<script>` tags in `index.html` before `app.js`, and cover them with `node:test` suites in `tests/<name>.test.cjs`.
 
-## Known Gotchas
+## Notes
 
-- **Do not edit `ClientApp/`** for normal UI work — the live UI is `src/Quizmam.Api/wwwroot/`.
-- **Updating a collection replaces all `WordPairs`**: `UpdateCollectionEndpoint` removes existing `WordPairs` and inserts new rows with new GUIDs, which cascades deletes to related `TestAnswers` and `WordMistakeStats`.
-- **`EvaluateAnswerEndpoint` persistence**: `EvaluateAnswerEndpoint` calls `LearningStats.UpsertMistakeStatAsync` without calling `SaveChangesAsync` afterwards; keep this in mind if working on manual-practice mistake tracking.
-- **CI workflow**: `.github/workflows/dotnet.yml` currently pins `dotnet-version: 8.0.x` even though the projects target `net10.0`.
+- **Updating a collection preserves `WordPair.Id` when supplied**: `UpdateCollectionEndpoint` (via `CollectionWordPairUpdater.ApplyPairs`) updates existing `WordPairs` in-place when `WordPairInput.Id` matches, inserts new pairs, and removes only omitted pairs—preserving `TestAnswers` and `WordMistakeStats` for retained/edited words.

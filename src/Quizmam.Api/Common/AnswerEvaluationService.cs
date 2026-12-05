@@ -19,8 +19,8 @@ public static class AnswerEvaluationService
             return AnswerOutcome.Correct;
         }
 
-        return LevenshteinDistance(expected, entered) == 1 
-            ? AnswerOutcome.Typo 
+        return LevenshteinDistance(expected, entered) == 1
+            ? AnswerOutcome.Typo
             : AnswerOutcome.Wrong;
     }
 
