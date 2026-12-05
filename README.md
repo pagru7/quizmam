@@ -44,7 +44,14 @@ docker compose up --build -d
 
 Access from local network:
 
-- `http://<server-ip>:8080`
+- `http://<server-ip>:8081`
+
+To update an existing Debian/Linux deployment after pushing new commits:
+
+```bash
+chmod +x deploy.sh
+./deploy.sh
+```
 
 The SQLite database persists in Docker volume `quizmam-data`, mounted at `/data`.
 

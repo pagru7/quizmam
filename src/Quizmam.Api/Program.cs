@@ -22,12 +22,23 @@ await using (var scope = app.Services.CreateAsyncScope())
     await DbSeeder.SeedLanguagesAsync(db);
 }
 
+var staticFileOptions = new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+    {
+        if (!ctx.Context.Request.Path.StartsWithSegments("/vendor", StringComparison.OrdinalIgnoreCase))
+        {
+            ctx.Context.Response.Headers.CacheControl = "no-cache";
+        }
+    }
+};
+
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(staticFileOptions);
 app.UseFastEndpoints();
 app.UseSwaggerGen();
 
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
-app.MapFallbackToFile("index.html");
+app.MapFallbackToFile("index.html", staticFileOptions);
 
 app.Run();

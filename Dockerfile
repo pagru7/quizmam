@@ -1,7 +1,11 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY . .
-RUN dotnet publish src/Quizmam.Api/Quizmam.Api.csproj -c Release -o /app/publish
+
+COPY src/Quizmam.Api/Quizmam.Api.csproj src/Quizmam.Api/
+RUN dotnet restore src/Quizmam.Api/Quizmam.Api.csproj
+
+COPY src/Quizmam.Api/ src/Quizmam.Api/
+RUN dotnet publish src/Quizmam.Api/Quizmam.Api.csproj -c Release --no-restore -o /app/publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
