@@ -3,7 +3,8 @@ using FluentValidation;
 
 namespace Quizmam.Api.Features.Collections;
 
-public sealed class CollectionWriteValidator : Validator<CollectionWriteRequest>
+public sealed class CollectionWriteValidator 
+    : Validator<CollectionWriteRequest>
 {
     public CollectionWriteValidator()
     {

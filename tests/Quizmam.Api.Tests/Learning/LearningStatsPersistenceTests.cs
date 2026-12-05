@@ -62,6 +62,39 @@ public class LearningStatsPersistenceTests
     }
 
     [Fact]
+    public async Task UpsertMistakeStatAsync_WhenCorrect_DecrementsAndRemovesStatWhenZero()
+    {
+        var (connection, db, user, _, firstPair, secondPair) = await CreateSeededContextAsync();
+        await using var _conn = connection;
+        await using var _db = db;
+
+        // Correct answer when no mistake stat exists should be a no-op
+        await LearningStats.UpsertMistakeStatAsync(db, user.Id, secondPair.Id, AnswerOutcome.Correct, CancellationToken.None);
+        await db.SaveChangesAsync();
+        Assert.Empty(await db.WordMistakeStats.AsNoTracking().ToListAsync());
+
+        // Record 1 wrong + 1 typo
+        await LearningStats.UpsertMistakeStatAsync(db, user.Id, firstPair.Id, AnswerOutcome.Wrong, CancellationToken.None);
+        await LearningStats.UpsertMistakeStatAsync(db, user.Id, firstPair.Id, AnswerOutcome.Typo, CancellationToken.None);
+        await db.SaveChangesAsync();
+
+        // First correct answer decrements WrongCount (1 -> 0), keeps TypoCount = 1
+        await LearningStats.UpsertMistakeStatAsync(db, user.Id, firstPair.Id, AnswerOutcome.Correct, CancellationToken.None);
+        await db.SaveChangesAsync();
+
+        var afterFirstCorrect = await db.WordMistakeStats.AsNoTracking()
+            .SingleAsync(x => x.UserId == user.Id && x.WordPairId == firstPair.Id);
+        Assert.Equal(0, afterFirstCorrect.WrongCount);
+        Assert.Equal(1, afterFirstCorrect.TypoCount);
+
+        // Second correct answer decrements TypoCount (1 -> 0) and removes the row
+        await LearningStats.UpsertMistakeStatAsync(db, user.Id, firstPair.Id, AnswerOutcome.Correct, CancellationToken.None);
+        await db.SaveChangesAsync();
+
+        Assert.Empty(await db.WordMistakeStats.AsNoTracking().ToListAsync());
+    }
+
+    [Fact]
     public async Task ApplyPairs_PreservesExistingWordPairIdsAndMistakeStats_WhileAddingAndRemovingPairs()
     {
         var (connection, db, user, collection, firstPair, secondPair) = await CreateSeededContextAsync();

@@ -5,9 +5,10 @@ using Quizmam.Api.Common;
 using Quizmam.Api.Domain;
 using Quizmam.Api.Infrastructure;
 
-namespace Quizmam.Api.Features.Collections;
+namespace Quizmam.Api.Features.Collections.Endpoints;
 
-public sealed class CreateCollectionEndpoint(AppDbContext dbContext) : Endpoint<CollectionWriteRequest, CollectionDetailsResponse>
+public sealed class CreateCollectionEndpoint(AppDbContext dbContext) 
+    : Endpoint<CollectionWriteRequest, CollectionDetailsResponse>
 {
     public override void Configure()
     {

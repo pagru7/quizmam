@@ -75,8 +75,8 @@ docker compose up --build -d
   - `manual` — Queue-based translation drill; incorrect/typo words re-queue until answered correctly. Session state persists in `localStorage` (`quizmam:last-manual-session`).
   - `cards` — Flashcard review; click or press `Space` to flip (speaks revealed translation via Web Speech API), press `Enter` for next card.
   - `test` — All pairs in one form, graded and saved via `POST /api/tests/submit`.
-- **Speech Synthesis (TTS)**: Uses `window.speechSynthesis`; selected voice persists in `localStorage` (`quizmam:selected-voice`), defaulting to `pl-PL` / `en-US` based on language name.
-- **Testable Helper Pattern**: Extract pure UI logic into UMD-wrapped modules in `wwwroot/` (see `card-flip.js`, `wizard-pairs.js`, `manual-practice-display.js`, `async-busy.js`) that export to `module.exports` in Node and attach to `globalThis` in the browser. Load them via `<script>` tags in `index.html` before `app.js`, and cover them with `node:test` suites in `tests/<name>.test.cjs`.
+- **Speech Synthesis (TTS)**: Uses `window.speechSynthesis`; selected voice persists in `localStorage` (`quizmam:selected-voice`), defaulting to `pl-PL` / `en-US` based on language name. `selectWordToSpeak` (`speech-selection.js`) always chooses the non-Polish word when a collection pairs Polish (`Polski`) with another language.
+- **Testable Helper Pattern**: Extract pure UI logic into UMD-wrapped modules in `wwwroot/` (see `card-flip.js`, `wizard-pairs.js`, `manual-practice-display.js`, `async-busy.js`, `speech-selection.js`) that export to `module.exports` in Node and attach to `globalThis` in the browser. Load them via `<script>` tags in `index.html` before `app.js`, and cover them with `node:test` suites in `tests/<name>.test.cjs`.
 
 ## Notes
 

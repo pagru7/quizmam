@@ -3,9 +3,10 @@ using Microsoft.EntityFrameworkCore;
 using Quizmam.Api.Common;
 using Quizmam.Api.Infrastructure;
 
-namespace Quizmam.Api.Features.Collections;
+namespace Quizmam.Api.Features.Collections.Endpoints;
 
-public sealed class DeleteCollectionEndpoint(AppDbContext dbContext) : EndpointWithoutRequest
+public sealed class DeleteCollectionEndpoint(AppDbContext dbContext) 
+    : EndpointWithoutRequest
 {
     public override void Configure()
     {

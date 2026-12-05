@@ -4,9 +4,10 @@ using Microsoft.EntityFrameworkCore;
 using Quizmam.Api.Common;
 using Quizmam.Api.Infrastructure;
 
-namespace Quizmam.Api.Features.Learning;
+namespace Quizmam.Api.Features.Learning.Endpoints;
 
-public sealed class GetProblematicWordsEndpoint(AppDbContext dbContext) : EndpointWithoutRequest<List<ProblematicWordResponse>>
+public sealed class GetProblematicWordsEndpoint(AppDbContext dbContext) 
+    : EndpointWithoutRequest<List<ProblematicWordResponse>>
 {
     public override void Configure()
     {
@@ -34,7 +35,11 @@ public sealed class GetProblematicWordsEndpoint(AppDbContext dbContext) : Endpoi
         var stats = await dbContext.WordMistakeStats
             .Where(x => x.UserId == currentUserId.Value)
             .Include(x => x.WordPair)
-            .ThenInclude(x => x.Collection)
+                .ThenInclude(x => x.Collection)
+                    .ThenInclude(x => x.SourceLanguage)
+            .Include(x => x.WordPair)
+                .ThenInclude(x => x.Collection)
+                    .ThenInclude(x => x.TargetLanguage)
             .ToListAsync(ct);
 
         var response = stats
@@ -42,6 +47,8 @@ public sealed class GetProblematicWordsEndpoint(AppDbContext dbContext) : Endpoi
                 x.WordPairId,
                 x.WordPair.CollectionId,
                 x.WordPair.Collection.Name,
+                x.WordPair.Collection.SourceLanguage.Name,
+                x.WordPair.Collection.TargetLanguage.Name,
                 x.WordPair.SourceText,
                 x.WordPair.TargetText,
                 x.TypoCount,

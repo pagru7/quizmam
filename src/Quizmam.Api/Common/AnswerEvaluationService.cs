@@ -1,12 +1,5 @@
 namespace Quizmam.Api.Common;
 
-public enum AnswerOutcome
-{
-    Correct,
-    Typo,
-    Wrong
-}
-
 public static class AnswerEvaluationService
 {
     public static AnswerOutcome ClassifyAnswer(string expectedText, string enteredText)

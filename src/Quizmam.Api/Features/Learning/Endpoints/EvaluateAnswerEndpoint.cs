@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Quizmam.Api.Common;
 using Quizmam.Api.Infrastructure;
 
-namespace Quizmam.Api.Features.Learning;
+namespace Quizmam.Api.Features.Learning.Endpoints;
 
 public sealed class EvaluateAnswerEndpoint(AppDbContext dbContext) : Endpoint<EvaluateAnswerRequest, EvaluateAnswerResponse>
 {
@@ -35,11 +35,8 @@ public sealed class EvaluateAnswerEndpoint(AppDbContext dbContext) : Endpoint<Ev
         var expected = sourceToTarget ? wordPair.TargetText : wordPair.SourceText;
         var outcome = AnswerEvaluationService.ClassifyAnswer(expected, req.EnteredText);
 
-        if (outcome != AnswerOutcome.Correct)
-        {
-            await LearningStats.UpsertMistakeStatAsync(dbContext, currentUserId.Value, wordPair.Id, outcome, ct);
-            await dbContext.SaveChangesAsync(ct);
-        }
+        await LearningStats.UpsertMistakeStatAsync(dbContext, currentUserId.Value, wordPair.Id, outcome, ct);
+        await dbContext.SaveChangesAsync(ct);
 
         await Send.OkAsync(new EvaluateAnswerResponse(wordPair.Id, expected, req.EnteredText, outcome.ToString().ToLowerInvariant()), ct);
     }

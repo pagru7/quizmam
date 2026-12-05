@@ -166,9 +166,8 @@ function bindUi() {
     $('#closeCollectionModalButton').on('click', () => {
         hideCollectionModal();
     });
-    $('#backToMenuButton').on('click', () => {
-        state.mode = 'menu';
-        renderCollectionModal();
+    $('#collectionDetailModal').on('hidden.bs.modal', () => {
+        resetCollectionModalState();
     });
 
     $('#practiceDirectionSelect').on('change', function () {
@@ -865,11 +864,12 @@ function renderManualPractice() {
     const expectedText = state.direction === 'source-to-target' ? activeWord.targetText : activeWord.sourceText;
     const displayText = getManualPracticeDisplayText(promptText, state.manualResult, expectedText);
     const cardColor = state.manualResult ? getOutcomeColor(state.manualResult.outcome) : '#1f2937';
+    const speech = selectWordToSpeak(activeWord, state.selectedCollection, state.direction);
 
     let content = `
     <div class="manual-practice text-center">
       <div class="practice-header-row">
-        <button class="btn btn-outline-primary rounded-circle speaker-btn" data-action="read-word" data-word="${escapeAttribute(expectedText)}" data-language="${escapeAttribute(getExpectedLanguageName())}">
+        <button class="btn btn-outline-primary rounded-circle speaker-btn" data-action="read-word" data-word="${escapeAttribute(speech.text)}" data-language="${escapeAttribute(speech.language)}">
           <i class="bi bi-volume-up"></i>
         </button>
       </div>
@@ -920,7 +920,7 @@ function renderCardsPractice() {
     const expectedText = state.direction === 'source-to-target' ? activeWord.targetText : activeWord.sourceText;
     const flipped = $('#cardsPracticeCard').data('flipped') === true;
     const displayText = flipped ? expectedText : promptText;
-    const language = flipped ? getExpectedLanguageName() : getPromptLanguageName();
+    const speech = selectWordToSpeak(activeWord, state.selectedCollection, state.direction);
 
     const content = `
     <div class="card-practice-wrapper text-center">
@@ -931,7 +931,7 @@ function renderCardsPractice() {
       </div>
 
       <div class="d-flex justify-content-center gap-3 mt-3">
-        <button class="btn btn-outline-primary rounded-circle speaker-btn" data-action="read-word" data-word="${escapeAttribute(displayText)}" data-language="${escapeAttribute(language)}">
+        <button class="btn btn-outline-primary rounded-circle speaker-btn" data-action="read-word" data-word="${escapeAttribute(speech.text)}" data-language="${escapeAttribute(speech.language)}">
           <i class="bi bi-volume-up"></i>
         </button>
       </div>
@@ -953,10 +953,8 @@ function togglePracticeCard() {
         const activeWord = getActiveWord();
         if (!activeWord) return;
 
-        const translation = state.direction === 'source-to-target'
-            ? activeWord.targetText
-            : activeWord.sourceText;
-        speakWord(translation, getExpectedLanguageName());
+        const speech = selectWordToSpeak(activeWord, state.selectedCollection, state.direction);
+        speakWord(speech.text, speech.language);
     });
 
     $card.data('flipped', nextFlipped);
@@ -1046,7 +1044,8 @@ async function submitManualAnswer() {
             state.manualPromptWordId = currentId;
             state.answerInput = result.enteredText || '';
 
-            speakWord(result.expectedText, getExpectedLanguageName());
+            const speech = selectWordToSpeak(activeWord, state.selectedCollection, state.direction);
+            speakWord(speech.text, speech.language);
             saveManualSession();
             renderManualPractice();
             loadProblemWords(state.problemLimit);
@@ -1174,6 +1173,8 @@ async function startProblemPractice() {
                     id: word.wordPairId,
                     sourceText: word.sourceText,
                     targetText: word.targetText,
+                    sourceLanguage: word.sourceLanguage,
+                    targetLanguage: word.targetLanguage,
                     sortOrder: index,
                 })),
             };
@@ -1375,10 +1376,14 @@ function getMessage(error) {
     return 'Unexpected error';
 }
 
-function hideCollectionModal() {
-    $('#collectionDetailModal').modal('hide');
+function resetCollectionModalState() {
     state.selectedCollection = null;
     state.mode = 'menu';
     state.manualResult = null;
     state.testResult = null;
+}
+
+function hideCollectionModal() {
+    $('#collectionDetailModal').modal('hide');
+    resetCollectionModalState();
 }

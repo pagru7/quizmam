@@ -4,9 +4,10 @@ using Microsoft.EntityFrameworkCore;
 using Quizmam.Api.Common;
 using Quizmam.Api.Infrastructure;
 
-namespace Quizmam.Api.Features.Collections;
+namespace Quizmam.Api.Features.Collections.Endpoints;
 
-public sealed class GetCollectionsEndpoint(AppDbContext dbContext) : EndpointWithoutRequest<List<CollectionSummaryResponse>>
+public sealed class GetCollectionsEndpoint(AppDbContext dbContext) 
+    : EndpointWithoutRequest<List<CollectionSummaryResponse>>
 {
     public override void Configure()
     {

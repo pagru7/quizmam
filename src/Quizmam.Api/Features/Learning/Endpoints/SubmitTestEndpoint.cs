@@ -4,7 +4,7 @@ using Quizmam.Api.Common;
 using Quizmam.Api.Domain;
 using Quizmam.Api.Infrastructure;
 
-namespace Quizmam.Api.Features.Learning;
+namespace Quizmam.Api.Features.Learning.Endpoints;
 
 public sealed class SubmitTestEndpoint(AppDbContext dbContext) : Endpoint<SubmitTestRequest, SubmitTestResponse>
 {
@@ -85,10 +85,7 @@ public sealed class SubmitTestEndpoint(AppDbContext dbContext) : Endpoint<Submit
                 Outcome = answer.outcome.ToString().ToLowerInvariant()
             });
 
-            if (answer.outcome != AnswerOutcome.Correct)
-            {
-                await LearningStats.UpsertMistakeStatAsync(dbContext, currentUserId.Value, answer.wordPairId, answer.outcome, ct);
-            }
+            await LearningStats.UpsertMistakeStatAsync(dbContext, currentUserId.Value, answer.wordPairId, answer.outcome, ct);
         }
 
         await dbContext.SaveChangesAsync(ct);

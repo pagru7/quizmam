@@ -3,7 +3,8 @@ using FluentValidation;
 
 namespace Quizmam.Api.Features.Learning;
 
-public sealed class SubmitTestValidator : Validator<SubmitTestRequest>
+public sealed class SubmitTestValidator 
+    : Validator<SubmitTestRequest>
 {
     public SubmitTestValidator()
     {

@@ -2,9 +2,10 @@ using FastEndpoints;
 using Quizmam.Api.Common;
 using Quizmam.Api.Infrastructure;
 
-namespace Quizmam.Api.Features.Collections;
+namespace Quizmam.Api.Features.Collections.Endpoints;
 
-public sealed class GetCollectionDetailsEndpoint(AppDbContext dbContext) : EndpointWithoutRequest<CollectionDetailsResponse>
+public sealed class GetCollectionDetailsEndpoint(AppDbContext dbContext) 
+    : EndpointWithoutRequest<CollectionDetailsResponse>
 {
     public override void Configure()
     {
