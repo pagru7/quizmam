@@ -3,7 +3,7 @@ namespace Quizmam.Api.Domain;
 public sealed class Collection
 {
     public Guid Id { get; set; } = Guid.NewGuid();
-    public string Name { get; set; }
+    public required string Name { get; set; }
     public Guid OwnerId { get; set; }
     public Guid SourceLanguageId { get; set; }
     public Guid TargetLanguageId { get; set; }
